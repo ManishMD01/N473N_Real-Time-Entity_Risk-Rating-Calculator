@@ -1,0 +1,11 @@
+{
+  "suffixes": [
+    "inc", "corp", "corporation",
+    "ltd", "limited",
+    "llc", "plc", "co",
+    "gmbh", "ag",
+    "s.a.", "s.l.",
+    "n.v.", "b.v.",
+    "pty", "ab"
+  ]
+}

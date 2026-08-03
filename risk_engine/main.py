@@ -67,5 +67,3 @@ if __name__ == '__main__':
     # Example using psql:
     # psql -h localhost -U youruser -d yourdbname -f schema.sql
     main()
-
-    main()

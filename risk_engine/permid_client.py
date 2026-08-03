@@ -7,36 +7,59 @@ from dotenv import load_dotenv
 load_dotenv()
 
 LSEG_API_KEY = os.getenv('LSEG_API_KEY')
-API_BASE_URL = "https://api.lseg.com/permid/v1/" # This is a dummy URL
+# IMPORTANT: This is an assumed base URL for the Refinitiv Data Platform.
+# Please verify with the official LSEG/Refinitiv documentation.
+API_BASE_URL = "https://api.refinitiv.com/permid/v1/"
 
 def get_permid(entity_name: str) -> str:
     """
-    Gets the LSEG PermID for a given financial entity.
+    Gets the LSEG PermID for a given financial entity using the Refinitiv
+    Data Platform API.
 
-    This is a placeholder function. It simulates a call to the LSEG PermID API
-    and returns a dummy PermID based on the entity name.
-
-    In a real implementation, this function would make a call to the LSEG API
-    to get the PermID for the entity. The API endpoint and the request format
-    would depend on the LSEG API documentation.
+    This implementation is based on common patterns for Refinitiv APIs and
+    requires a valid API key. You should verify the exact endpoint and
+    authentication method from the official LSEG documentation.
 
     Args:
         entity_name: The name of the financial entity.
 
     Returns:
-        The LSEG PermID for the entity.
+        The LSEG PermID for the entity, or None if not found or an error occurs.
     """
-    # This is a dummy implementation.
-    # In a real scenario, you would make a request to the LSEG API.
-    # For example:
-    # headers = {'Authorization': f'Bearer {LSEG_API_KEY}'}
-    # params = {'q': entity_name}
-    # response = requests.get(f'{API_BASE_URL}search', headers=headers, params=params)
-    # response.raise_for_status()
-    # data = response.json()
-    # # Assuming the API returns a list of results and we take the first one
-    # if data and 'results' in data and data['results']:
-    #     return data['results'][0]['permid']
+    if not LSEG_API_KEY or LSEG_API_KEY == 'YOUR_API_KEY':
+        print("Warning: LSEG_API_KEY is not set. Please set it in the .env file.")
+        print("Using dummy PermID for now.")
+        return f"dummy-permid-{entity_name.lower().replace(' ', '-')}"
 
-    # For now, we'll just return a dummy PermID.
-    return f"dummy-permid-{entity_name.lower().replace(' ', '-')}"
+    headers = {
+        'X-AG-Access-Token': LSEG_API_KEY
+    }
+    # This is an assumed search endpoint. Please verify.
+    search_endpoint = f"{API_BASE_URL}search"
+    params = {
+        'q': entity_name,
+        'type': 'organization' # Assuming we are searching for organizations
+    }
+
+    try:
+        response = requests.get(search_endpoint, headers=headers, params=params)
+        response.raise_for_status()  # Raise an exception for bad status codes
+
+        data = response.json()
+        
+        # The exact structure of the response needs to be verified from the API docs.
+        # This is an assumed structure.
+        if 'results' in data and data['results']:
+            # We are taking the first result.
+            # You might want to add more sophisticated logic to choose the correct entity.
+            return data['results'][0].get('permid')
+        else:
+            print(f"No PermID found for '{entity_name}'.")
+            return None
+
+    except requests.exceptions.RequestException as e:
+        print(f"Error calling LSEG API: {e}")
+        return None
+    except Exception as e:
+        print(f"An unexpected error occurred: {e}")
+        return None

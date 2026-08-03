@@ -35,21 +35,21 @@ def main():
 
         for entity_id, entity_name in entities:
             permid = permid_client.get_permid(entity_name)
-            # Check if the entity is already linked
-            cur.execute("SELECT 1 FROM financial_entity_linked WHERE entity_id = %s", (entity_id,))
-            if cur.fetchone() is None:
-                cur.execute(
-                    "INSERT INTO financial_entity_linked (entity_id, permid) VALUES (%s, %s)",
-                    (entity_id, permid)
-                )
+            if permid:
+                # Check if the entity is already linked
+                cur.execute("SELECT 1 FROM financial_entity_linked WHERE entity_id = %s", (entity_id,))
+                if cur.fetchone() is None:
+                    cur.execute(
+                        "INSERT INTO financial_entity_linked (entity_id, permid) VALUES (%s, %s)",
+                        (entity_id, permid)
+                    )
         conn.commit()
-        print("Successfully linked PermIDs to financial entities.")
+        print("Finished linking PermIDs to financial entities.")
 
         # 2. Calculate and update risk scores
         risk_scorer.calculate_risk_scores()
 
-        print("
-Risk Generation Engine has completed successfully.")
+        print("\nRisk Generation Engine has completed successfully.")
         print("You can now check the 'financial_entity' table for the updated risk scores.")
 
     except (Exception, psycopg2.DatabaseError) as error:
@@ -66,4 +66,6 @@ if __name__ == '__main__':
     # You can use the schema.sql file to create the tables.
     # Example using psql:
     # psql -h localhost -U youruser -d yourdbname -f schema.sql
+    main()
+
     main()

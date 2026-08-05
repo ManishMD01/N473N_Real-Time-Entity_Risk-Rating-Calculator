@@ -12,7 +12,8 @@ CREATE TABLE financial_entity (
     country VARCHAR(255),
     sector VARCHAR(255),
     market_cap BIGINT,
-    risk_score FLOAT
+    risk_score FLOAT,
+    ticker_symbol VARCHAR(20)
 );
 
 -- Table for risk rating parameters
@@ -31,17 +32,17 @@ CREATE TABLE financial_entity_linked (
 );
 
 -- Insert some sample financial entities
-INSERT INTO financial_entity (name, country, sector, market_cap) VALUES
-('Apple Inc.', 'USA', 'Technology', 2000000000000),
-('HSBC Holdings plc', 'UK', 'Financials', 100000000000),
-('Toyota Motor Corporation', 'Japan', 'Automotive', 250000000000);
+INSERT INTO financial_entity (name, country, sector, market_cap, ticker_symbol) VALUES
+('Apple Inc.', 'USA', 'Technology', 2000000000000, 'AAPL'),
+('HSBC Holdings plc', 'UK', 'Financials', 100000000000, 'HSBC'),
+('Toyota Motor Corporation', 'Japan', 'Automotive', 250000000000, 'TM');
 
 -- Insert some sample risk rating parameters
 -- For simplicity, we'll assign risk based on the country
 INSERT INTO financial_entity_risk_rating_parameter (parameter_name, parameter_value, weight) VALUES
-('country_risk', 'USA', 0.2),
-('country_risk', 'UK', 0.4),
-('country_risk', 'Japan', 0.3),
-('sector_risk', 'Technology', 0.3),
-('sector_risk', 'Financials', 0.5),
-('sector_risk', 'Automotive', 0.4);
+('country_risk', 'USA', 20),
+('country_risk', 'UK', 40),
+('country_risk', 'Japan', 30),
+('sector_risk', 'Technology', 30),
+('sector_risk', 'Financials', 50),
+('sector_risk', 'Automotive', 40);
